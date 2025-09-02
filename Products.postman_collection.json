@@ -1,0 +1,644 @@
+{
+	"info": {
+		"_postman_id": "4358061c-52cb-4420-b30a-182aa0fbca4a",
+		"name": "Products",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45055574",
+		"_collection_link": "https://mohdsuhail-4688816.postman.co/workspace/OnlineStoreAPI~c5a2ca32-09eb-42f4-8083-9d5cb699aa35/collection/45055574-4358061c-52cb-4420-b30a-182aa0fbca4a?action=share&source=collection_link&creator=45055574"
+	},
+	"item": [
+		{
+			"name": "GetAllProducts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const jsonData = pm.response.json();\r",
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"pm.collectionVariables.set(\"id\", 1);\r",
+							"pm.test(\"Response is a non-empty array\", function() {\r",
+							"    pm.expect(jsonData).to.be.an(\"array\").and.not.to.be.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validation the length of the array is 20\", ()=>{\r",
+							"    pm.expect(jsonData.length).to.be.eql(20);\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.globals.set(\"baseURL\", \"https://fakestoreapi.com/\");"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}products",
+					"host": [
+						"{{baseURL}}products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSingleProduct",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Response is an non-empty object\", function(){\r",
+							"    pm.expect(jsonData).to.have.a('object').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Varify the return product id is equal is provided id\", function(){\r",
+							"    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"id\"));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}products/{{id}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetLimitProducts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an('array').and.not.to.be.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate the limit of the product is matched with mentioned limit\", function(){\r",
+							"    pm.expect(jsonData.length).to.eql(pm.collectionVariables.get(\"limit\"));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"limit\", 3);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products/?limit={{limit}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						""
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "{{limit}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSortedProducts",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"sort\", \"desc\");"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an('array').and.not.an.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate order is matched with asc\", function(){\r",
+							"    const sorting_order = pm.collectionVariables.get(\"sort\");\r",
+							"    console.log(sorting_order);\r",
+							"     if(sorting_order == 'desc'){\r",
+							"         pm.expect(jsonData[0].id).to.eql(20);\r",
+							"    } \r",
+							"     else{\r",
+							"         pm.expect(jsonData[0].id).to.eql(1);\r",
+							"     }\r",
+							"\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products/?sort={{sort}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						""
+					],
+					"query": [
+						{
+							"key": "sort",
+							"value": "{{sort}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetProductWithLimitAndSort",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"limit\", 4);\r",
+							"pm.collectionVariables.set(\"sort\", \"desc\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"pm.test(\"Validate retrun response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate sort & limit matched with provided parameters\", function(){\r",
+							"    pm.expect(jsonData.length).to.eql(pm.collectionVariables.get(\"limit\"));\r",
+							"    const sorting_order = pm.collectionVariables.get(\"sort\");\r",
+							"    if(sorting_order == \"desc\"){\r",
+							"        pm.expect(jsonData[0].id).to.eql(4);\r",
+							"    }\r",
+							"    else{\r",
+							"        pm.expect(jsonData[0].id).to.eql(1);\r",
+							"    }\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}products/?limit={{limit}}&sort={{sort}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						""
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "{{limit}}"
+						},
+						{
+							"key": "sort",
+							"value": "{{sort}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetAllCategories",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an non-empty array\", ()=>{\r",
+							"    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate the length as expect\", ()=>{\r",
+							"    pm.expect(jsonData.length).to.eql(pm.collectionVariables.get(\"limit\"));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}products/categories",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						"categories"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddAProduct",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"title\", \"Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops\")\r",
+							"pm.collectionVariables.set(\"price\", 109.95)\r",
+							"pm.collectionVariables.set(\"description\", \"Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday\")\r",
+							"pm.collectionVariables.set(\"image\", \"https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg\")\r",
+							"pm.collectionVariables.set(\"category\", \"men's clothing\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(201);\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"object\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate product matches the input data\", function(){\r",
+							"    pm.expect(jsonData.title).to.eql(pm.collectionVariables.get(\"title\"))\r",
+							"    pm.expect(jsonData.price).to.eql(pm.collectionVariables.get(\"price\"))\r",
+							"    pm.expect(jsonData.description).to.eql(pm.collectionVariables.get(\"description\"))\r",
+							"    pm.expect(jsonData.image).to.eql(pm.collectionVariables.get(\"image\"))\r",
+							"    pm.expect(jsonData.category).to.eql(pm.collectionVariables.get(\"category\"))\r",
+							"\r",
+							"})\r",
+							"\r",
+							"pm.collectionVariables.set(\"responseId\", 21);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"{{title}}\",\r\n    \"price\": {{price}},\r\n    \"description\": \"{{description}}\",\r\n    \"image\": \"{{image}}\",\r\n    \"category\": \"{{category}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products",
+					"host": [
+						"{{baseURL}}products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "UpdateAProduct",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"title\", \"Mens Casual Premium Slim Fit T-Shirts \")\r",
+							"pm.collectionVariables.set(\"price\", 22.3)\r",
+							"pm.collectionVariables.set(\"description\", \"Slim-fitting style, contrast raglan long sleeve, three-button henley placket, light weight & soft fabric for breathable and comfortable wearing. And Solid stitched shirts with round neck made for durability and a great fit for casual fashion wear and diehard baseball fans. The Henley style round neckline includes a three-button placket.\")\r",
+							"pm.collectionVariables.set(\"image\", \"https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg\")\r",
+							"pm.collectionVariables.set(\"category\", \"men's clothing\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"object\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate product matches the input data\", function(){\r",
+							"    pm.expect(jsonData.title).to.eql(pm.collectionVariables.get(\"title\"))\r",
+							"    pm.expect(jsonData.price).to.eql(pm.collectionVariables.get(\"price\"))\r",
+							"    pm.expect(jsonData.description).to.eql(pm.collectionVariables.get(\"description\"))\r",
+							"    pm.expect(jsonData.image).to.eql(pm.collectionVariables.get(\"image\"))\r",
+							"    pm.expect(jsonData.category).to.eql(pm.collectionVariables.get(\"category\"))\r",
+							"\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"{{title}}\",\r\n    \"price\": {{price}},\r\n    \"description\": \"{{description}}\",\r\n    \"image\": \"{{image}}\",\r\n    \"category\": \"{{category}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products/{{id}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PartialUpdateAProduct",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"title\", \"Mens Cotton Jacket\")\r",
+							"pm.collectionVariables.set(\"description\", \"great outerwear jackets for Spring/Autumn/Winter, suitable for many occasions, such as working, hiking, camping, mountain/rock climbing, cycling, traveling or other outdoors. Good gift choice for you or your family member. A warm hearted love to Father, husband or son in this thanksgiving or Christmas Day.\")\r",
+							"pm.collectionVariables.set(\"image\", \"https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_.jpg\")\r",
+							"pm.collectionVariables.set(\"category\", \"men's clothing\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"object\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate product matches the input data\", function(){\r",
+							"    pm.expect(jsonData.title).to.eql(pm.collectionVariables.get(\"title\"))\r",
+							"        pm.expect(jsonData.description).to.eql(pm.collectionVariables.get(\"description\"))\r",
+							"    pm.expect(jsonData.image).to.eql(pm.collectionVariables.get(\"image\"))\r",
+							"    pm.expect(jsonData.category).to.eql(pm.collectionVariables.get(\"category\"))\r",
+							"\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"{{title}}\",\r\n    \"description\": \"{{description}}\",\r\n    \"image\": \"{{image}}\",\r\n    \"category\": \"{{category}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products/{{id}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DeleteAProduct",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"object\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate product matches the input data\", function(){\r",
+							"    pm.expect(jsonData.title).to.eql(pm.collectionVariables.get(\"title\"))\r",
+							"    pm.expect(jsonData.price).to.eql(pm.collectionVariables.get(\"price\"))\r",
+							"    pm.expect(jsonData.description).to.eql(pm.collectionVariables.get(\"description\"))\r",
+							"    pm.expect(jsonData.image).to.eql(pm.collectionVariables.get(\"image\"))\r",
+							"    pm.expect(jsonData.category).to.eql(pm.collectionVariables.get(\"category\"))\r",
+							"\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"title\", \"Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops\")\r",
+							"pm.collectionVariables.set(\"price\", 109.95)\r",
+							"pm.collectionVariables.set(\"description\", \"Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday\")\r",
+							"pm.collectionVariables.set(\"image\", \"https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg\")\r",
+							"pm.collectionVariables.set(\"category\", \"men's clothing\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}products/{{id}}",
+					"host": [
+						"{{baseURL}}products"
+					],
+					"path": [
+						"{{id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "id",
+			"value": ""
+		},
+		{
+			"key": "limit",
+			"value": ""
+		},
+		{
+			"key": "sort",
+			"value": ""
+		},
+		{
+			"key": "category",
+			"value": ""
+		},
+		{
+			"key": "title",
+			"value": ""
+		},
+		{
+			"key": "price",
+			"value": ""
+		},
+		{
+			"key": "description",
+			"value": ""
+		},
+		{
+			"key": "image",
+			"value": ""
+		},
+		{
+			"key": "responseId",
+			"value": ""
+		}
+	]
+}

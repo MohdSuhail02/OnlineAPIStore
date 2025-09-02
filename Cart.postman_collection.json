@@ -1,0 +1,584 @@
+{
+	"info": {
+		"_postman_id": "814a0e20-aa38-49e0-b27c-569c9b8f983b",
+		"name": "Cart",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45055574",
+		"_collection_link": "https://mohdsuhail-4688816.postman.co/workspace/OnlineStoreAPI~c5a2ca32-09eb-42f4-8083-9d5cb699aa35/collection/45055574-814a0e20-aa38-49e0-b27c-569c9b8f983b?action=share&source=collection_link&creator=45055574"
+	},
+	"item": [
+		{
+			"name": "GetAllCartItems",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"pm.test(\"Validate response is a non-empty array\", function(){\r",
+							"    pm.expect(jsonData).to.be.an('array').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"const cart_id = pm.response.id[0];\r",
+							"\r",
+							"//console.log(\"The id is: - \"+pm.response[0].id);\r",
+							"pm.collectionVariables.set(\"cart_id\", pm.response.id[0]);\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}carts",
+					"host": [
+						"{{baseURL}}carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSingleItem",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is an Object and non-empty\", function(){\r",
+							"    pm.expect(jsonData).to.have.an(\"Object\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned cart_id is matched with provided cart id\", function(){\r",
+							"    //const actual_id = pm.response.id[0]\r",
+							"    pm.expect(jsonData.id).to.be.eql(parseInt(pm.collectionVariables.get(\"cart_id\")));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"cart_id\", 2)"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}carts/{{cart_id}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"path": [
+						"{{cart_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetLimitedCartItems",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"limit\", \"4\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"pm.test(\"Validate returned array is not empty\", ()=>{\r",
+							"    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned limit matched with provided limit\", function(){\r",
+							"    pm.expect(jsonData.length).to.be.eql(parseInt(pm.collectionVariables.get(\"limit\")));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}carts?limit={{limit}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"query": [
+						{
+							"key": "limit",
+							"value": "{{limit}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetSortedCartItems",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"sort\", \"desc\")"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned array is not empty\", function(){\r",
+							"    pm.expect(jsonData).to.be.an(\"array\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned array is sorted\", ()=>{\r",
+							"    const sorting_order = pm.collectionVariables.get(\"sort\"); \r",
+							"    if(sorting_order == \"desc\"){\r",
+							"\r",
+							"        pm.expect(jsonData[0].id).to.be.eql(7)\r",
+							"        console.log(\"The array is desc sorted\")\r",
+							"    }\r",
+							"    else{\r",
+							"        pm.expect(jsonData[0].id).to.be.eql(1);\r",
+							"    }\r",
+							"})\r",
+							"\r",
+							"// pm.test(\"Validate order is matched with asc\", function(){\r",
+							"//     const sorting_order = pm.collectionVariables.get(\"sort\");\r",
+							"//     console.log(sorting_order);\r",
+							"//      if(sorting_order == 'desc'){\r",
+							"//          pm.expect(jsonData[0].id).to.eql(20);\r",
+							"//     } \r",
+							"//      else{\r",
+							"//          pm.expect(jsonData[0].id).to.eql(1);\r",
+							"//      }\r",
+							"\r",
+							"// })"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}carts?sort={{sort}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"query": [
+						{
+							"key": "sort",
+							"value": "{{sort}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetCartItemsInDateRange",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned array is not empty\", ()=>{\r",
+							"    pm.expect(jsonData).to.have.an(\"array\").and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned items in provided date range\", function(){\r",
+							"    \r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}carts?startdate=2020-01-01&enddate=2020-01-30",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"query": [
+						{
+							"key": "startdate",
+							"value": "2020-01-01"
+						},
+						{
+							"key": "enddate",
+							"value": "2020-01-30"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetUserSpecificCartItem",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"user_id\", 2);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200);\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned response is not empty\", function(){\r",
+							"    pm.expect(jsonData).to.have.an('array').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}carts/user/{{user_id}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"path": [
+						"user",
+						"{{user_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AddToCart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(201);\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate response is not empty\", function(){\r",
+							"    pm.expect(jsonData).to.be.an('Object').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate response is matched with created data\", function(){\r",
+							"    pm.expect(jsonData.userId).to.be.eql(pm.collectionVariables.get(\"user_id\"));\r",
+							"    pm.expect(jsonData.date).to.be.eql(pm.collectionVariables.get(\"date\"));\r",
+							"    // pm.expect(jsonData.products.productId).to.be.eql(pm.collectionVariables.get(\"product_id\"));\r",
+							"    // pm.expect(jsonData.quantity).to.be.eql(pm.collectionVariables.get(\"quantity\"));\r",
+							"})\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"user_id\", 1);\r",
+							"pm.collectionVariables.set(\"date\", \"2025-08-17T00:00:00.000Z\");\r",
+							"pm.collectionVariables.set(\"product_id\", 8);\r",
+							"pm.collectionVariables.set(\"quantity\", 3);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\":{{user_id}},\r\n    \"date\":\"{{date}}\",\r\n    \"products\":\r\n    [\r\n        {\r\n            \"productId\":{{product_id}},\r\n            \"quantity\":{{quantity}}\r\n        }\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}carts",
+					"host": [
+						"{{baseURL}}carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "UpdateCart",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"user_id\", 3)\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned response is not empty object\", function(){\r",
+							"    pm.expect(jsonData).to.have.an('Object').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned response matched with provided data\", function(){\r",
+							"    pm.expect(jsonData.userId).to.be.eql(pm.collectionVariables.get(\"user_id\"));\r",
+							"    \r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\":{{user_id}},\r\n    \"date\":\"{{date}}\",\r\n    \"products\":\r\n    [\r\n        {\r\n            \"productId\":{{product_id}},\r\n            \"quantity\":{{quantity}}\r\n        }\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}carts/{{cart_id}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"path": [
+						"{{cart_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PartialUpdateCart",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"user_id\", 3)\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned response is not empty object\", function(){\r",
+							"    pm.expect(jsonData).to.have.an('Object').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate returned response matched with provided data\", function(){\r",
+							"    pm.expect(jsonData.userId).to.be.eql(pm.collectionVariables.get(\"user_id\"));\r",
+							"    \r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\":{{user_id}},\r\n    \"date\":\"{{date}}\",\r\n    \"products\":\r\n    [\r\n        {\r\n            \"productId\":{{product_id}},\r\n            \"quantity\":{{quantity}}\r\n        }\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}carts/{{cart_id}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"path": [
+						"{{cart_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Validate returned response is an Object and not empty\", function(){\r",
+							"    pm.expect(jsonData).to.have.an('Object').and.not.empty;\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate cart id matched with provided id\", function(){\r",
+							"    pm.expect(jsonData.id).to.be.eql(parseInt(pm.collectionVariables.get(\"cart_id\")));\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"userId\":{{user_id}},\r\n    \"date\":\"{{date}}\",\r\n    \"products\":\r\n    [\r\n        {\r\n            \"productId\":{{product_id}},\r\n            \"quantity\":{{quantity}}\r\n        }\r\n    ]\r\n}"
+				},
+				"url": {
+					"raw": "{{baseURL}}carts/{{cart_id}}",
+					"host": [
+						"{{baseURL}}carts"
+					],
+					"path": [
+						"{{cart_id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "cart_id",
+			"value": ""
+		},
+		{
+			"key": "limit",
+			"value": ""
+		},
+		{
+			"key": "sort",
+			"value": ""
+		},
+		{
+			"key": "user_id",
+			"value": ""
+		},
+		{
+			"key": "date",
+			"value": ""
+		},
+		{
+			"key": "product_id",
+			"value": ""
+		},
+		{
+			"key": "quantity",
+			"value": ""
+		}
+	]
+}
